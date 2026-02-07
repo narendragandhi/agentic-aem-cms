@@ -1,0 +1,27 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node (if examples are expanded)
+node_modules/
+npm-debug.log
+
+# Build outputs
+dist/
+build/
+target/
+
+# Environment
+.env
+.env.local
+*.local
+
+# Logs
+*.log
+logs/
