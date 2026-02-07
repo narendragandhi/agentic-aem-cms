@@ -1,0 +1,234 @@
+# Jira to AEM Content Automation Workflow
+# Triggers content creation based on Jira ticket events
+
+name: jira-content-automation
+
+description: |
+  Automatically creates or updates AEM content when Jira tickets
+  are created or transitioned in the CONTENT project.
+
+triggers:
+  - event: jira.issue.created
+    conditions:
+      project: CONTENT
+      issueType:
+        - "Content Request"
+        - "Page Update"
+        - "Asset Request"
+
+  - event: jira.issue.transitioned
+    conditions:
+      project: CONTENT
+      toStatus: "Ready for Development"
+
+variables:
+  content_root: "/content/mysite/en"
+  dam_root: "/content/dam/mysite"
+  preview_domain: "https://preview.mysite.com"
+
+workflows:
+  # =============================================
+  # Content Request Workflow
+  # =============================================
+  content-request:
+    trigger:
+      issueType: "Content Request"
+
+    steps:
+      - name: parse-request
+        action: ai.understand
+        input: "${issue.description}"
+        output:
+          - content_type
+          - target_path
+          - components
+          - content_details
+
+      - name: validate-path
+        action: aem.validate
+        input:
+          path: "${parsed.target_path}"
+          type: "page"
+        onError: notify-author
+
+      - name: create-content
+        action: agent.experience-production
+        prompt: |
+          Create a ${parsed.content_type} at ${parsed.target_path}
+          with the following requirements:
+          ${parsed.content_details}
+
+          Use appropriate components based on the content type.
+        options:
+          dryRun: false
+          requireApproval: true
+
+      - name: generate-preview
+        action: aem.preview
+        input:
+          path: "${created.path}"
+        output: preview_url
+
+      - name: update-ticket
+        action: jira.update
+        input:
+          issueKey: "${issue.key}"
+          transition: "In Review"
+          comment: |
+            Content has been created and is ready for review.
+
+            **Preview URL:** ${preview_url}
+            **AEM Path:** ${created.path}
+
+            Please review and approve or request changes.
+          fields:
+            customfield_10001: "${created.path}"  # AEM Path field
+            customfield_10002: "${preview_url}"   # Preview URL field
+
+  # =============================================
+  # Page Update Workflow
+  # =============================================
+  page-update:
+    trigger:
+      issueType: "Page Update"
+
+    steps:
+      - name: extract-updates
+        action: ai.understand
+        input: "${issue.description}"
+        output:
+          - target_path
+          - updates
+
+      - name: validate-page
+        action: aem.validate
+        input:
+          path: "${extracted.target_path}"
+          mustExist: true
+        onError: notify-author
+
+      - name: create-version
+        action: aem.version
+        input:
+          path: "${extracted.target_path}"
+          label: "Before Jira ${issue.key}"
+
+      - name: apply-updates
+        action: agent.experience-production
+        prompt: |
+          Update the page at ${extracted.target_path} with these changes:
+          ${extracted.updates}
+
+          Preserve existing content not mentioned in the updates.
+
+      - name: compare-versions
+        action: aem.diff
+        input:
+          path: "${extracted.target_path}"
+          fromVersion: "${version.id}"
+        output: changes_summary
+
+      - name: update-ticket
+        action: jira.update
+        input:
+          issueKey: "${issue.key}"
+          transition: "In Review"
+          comment: |
+            Page has been updated.
+
+            **Changes Made:**
+            ${changes_summary}
+
+            **Preview:** ${preview_domain}${extracted.target_path}
+
+  # =============================================
+  # Asset Request Workflow
+  # =============================================
+  asset-request:
+    trigger:
+      issueType: "Asset Request"
+
+    steps:
+      - name: parse-asset-request
+        action: ai.understand
+        input: "${issue.description}"
+        output:
+          - asset_type
+          - specifications
+          - target_folder
+
+      - name: check-existing
+        action: agent.discovery
+        prompt: |
+          Search for existing assets matching:
+          ${parsed.specifications}
+
+          Return any suitable matches before creating new assets.
+        output: existing_assets
+
+      - name: decide-action
+        action: conditional
+        condition: "${existing_assets.count} > 0"
+        onTrue: suggest-existing
+        onFalse: create-placeholder
+
+      - name: suggest-existing
+        action: jira.update
+        input:
+          issueKey: "${issue.key}"
+          comment: |
+            Found ${existing_assets.count} existing assets that may match your request:
+
+            ${existing_assets.list}
+
+            Would you like to use one of these, or should we create a new asset?
+
+      - name: create-placeholder
+        action: aem.asset.create
+        input:
+          path: "${dam_root}/${parsed.target_folder}"
+          type: "placeholder"
+          metadata:
+            jiraTicket: "${issue.key}"
+            status: "pending-upload"
+
+# =============================================
+# Error Handlers
+# =============================================
+errorHandlers:
+  notify-author:
+    action: jira.update
+    input:
+      issueKey: "${issue.key}"
+      comment: |
+        ⚠️ Unable to process this request automatically.
+
+        **Error:** ${error.message}
+
+        Please update the ticket with more details or contact the web team.
+
+  escalate:
+    action: jira.update
+    input:
+      issueKey: "${issue.key}"
+      transition: "Blocked"
+      assignee: "web-team-lead"
+      comment: |
+        This request requires manual intervention.
+
+        **Reason:** ${error.message}
+
+# =============================================
+# Notifications
+# =============================================
+notifications:
+  slack:
+    channel: "#content-automation"
+    events:
+      - success: "✅ Content created for ${issue.key}: ${preview_url}"
+      - failure: "❌ Failed to process ${issue.key}: ${error.message}"
+
+  email:
+    recipients:
+      - "${issue.reporter.email}"
+    template: "content-creation-complete"
