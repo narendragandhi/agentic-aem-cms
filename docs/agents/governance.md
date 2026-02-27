@@ -483,6 +483,232 @@ Agent: Governance Summary: Q1 2024
 4. **Training**: Educate content authors on policies
 5. **Iterative Improvement**: Review and update rules regularly
 
+## Advanced Use Cases
+
+### 6. Security Headers Validation
+
+```
+User: "Validate security headers across the site"
+
+Agent: Security Headers Audit
+       ━━━━━━━━━━━━━━━━━━━━━
+
+       Pages Scanned: 156
+
+       Headers Analysis:
+       ┌─────────────────────┬─────────┬─────────┬─────────┐
+       │ Header              │ Present │ Correct│ Issues │
+       ├─────────────────────┼─────────┼────────┼─────────┤
+       │ Strict-Transport    │ ✓ 100%  │ 89%    │ 17      │
+       │ Content-Security    │ ✓ 92%   │ 45%    │ 134     │
+       │ X-Frame-Options    │ ✓ 78%   │ 78%    │ 34      │
+       │ X-Content-Type     │ ✓ 95%   │ 95%    │ 8       │
+       │ Referrer-Policy   │ ✓ 67%   │ 45%    │ 51      │
+       │ Permissions-Policy│ ✓ 23%   │ 23%    │ 120     │
+       └─────────────────────┴─────────┴────────┴─────────┘
+
+       Critical Issues:
+
+       1. Missing CSP (Content-Security-Policy)
+          Pages affected: 14
+          Risk: XSS attacks
+          
+          Recommended CSP:
+          default-src 'self'; script-src 'self' 'unsafe-inline' https://analytics.example.com
+
+       2. Weak HSTS (Strict-Transport-Security)
+          Pages affected: 17
+          Current: max-age=3600
+          Recommended: max-age=31536000; includeSubDomains
+
+       3. Missing X-Frame-Options
+          Pages affected: 34
+          Risk: Clickjacking
+          
+          Recommended: DENY
+
+       → Generate Apache config patch? [Y/N]
+```
+
+### 7. API Rate Limiting Validation
+
+```
+User: "Check if API endpoints have proper rate limiting"
+
+Agent: API Rate Limiting Audit
+       ━━━━━━━━━━━━━━━━━━━━━
+
+       APIs Found: 23 endpoints
+
+       Rate Limiting Status:
+       ┌─────────────────────┬────────────┬────────────┐
+       │ Endpoint            │ Rate Limit │ Configured │
+       ├─────────────────────┼────────────┼────────────┤
+       │ /api/v1/products    │ 100/min    │ ✓ Yes      │
+       │ /api/v1/search     │ 50/min     │ ✓ Yes      │
+       │ /api/v1/orders     │ 200/min    │ ✓ Yes      │
+       │ /api/v1/users      │ -          │ ✗ No       │
+       │ /graphql           │ 100/min    │ ✓ Yes      │
+       │ /api/v1/assets     │ -          │ ✗ No       │
+       └─────────────────────┴────────────┴────────────┘
+
+       Issues Found:
+
+       1. Unprotected: /api/v1/users
+          Risk: User enumeration attacks
+          Fix: Add rate limit 10/min
+          
+       2. Unprotected: /api/v1/assets
+          Risk: DDoS via large file requests
+          Fix: Add rate limit 20/min
+
+       3. Missing response headers
+          Endpoint: /api/v1/*
+          Headers needed:
+          • X-RateLimit-Limit
+          • X-RateLimit-Remaining
+          • X-RateLimit-Reset
+
+       → Update API gateway config? [Y/N]
+```
+
+### 8. JavaScript Dependency Security Scan
+
+```
+User: "Scan client-side JavaScript for security vulnerabilities"
+
+Agent: JS Dependency Security Scan
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Files Scanned: 45 JS files
+       Libraries Found: 178
+
+       Vulnerabilities Found: 12
+
+       Critical (2):
+       ┌────────────────────────────────────────────┐
+       │ lodash < 4.17.21                           │
+       │ CVE-2021-23337                             │
+       │ Impact: Prototype pollution                │
+       │ Files: 3                                   │
+       │ Fix: npm install lodash@4.17.21            │
+       └────────────────────────────────────────────┘
+
+       High (4):
+       ┌────────────────────────────────────────────┐
+       │ moment < 2.29.4                             │
+       │ CVE-2022-31129                             │
+       │ Impact: Path traversal                     │
+       │ Fix: npm install moment@2.29.4            │
+       └────────────────────────────────────────────┘
+
+       Medium (6):
+       • jquery < 3.6.0 (XSS)
+       • vue < 2.6.14 (XSS)
+       • axios < 0.21.1 (SSRF)
+
+       → Generate npm audit fix script? [Y/N]
+```
+
+### 9. Sensitive Data Detection
+
+```
+User: "Find any sensitive data accidentally committed to content"
+
+Agent: Sensitive Data Detection
+       ━━━━━━━━━━━━━━━━━━━━━━
+
+       Scanned: /content/mysite
+
+       Patterns Searched:
+       • Email addresses
+       • Credit card numbers
+       • API keys / tokens
+       • AWS credentials
+       • Private keys
+       • SSN / Tax IDs
+
+       Findings: 47 instances
+
+       1. Email Addresses in Public Content
+          Count: 23
+          Example: /content/mysite/en/team/john
+          Issue: Personal email visible publicly
+          
+       2. API Keys in Code
+          Count: 12
+          Example: /apps/mysite/js/api-config.js
+          Issue: Hardcoded API key found
+          
+       3. Potential Credentials
+          Count: 7
+          Example: /content/dam/docs/config.json
+          Issue: Password field in JSON
+
+       4. Test Data in Production
+          Count: 5
+          Example: /content/mysite/en/test-*
+          Issue: Test pages still live
+
+       Remediation:
+       1. Replace personal emails with contact forms
+       2. Move API keys to environment variables
+       3. Remove or encrypt config credentials
+       4. Delete test pages or move to /content/test
+
+       → Generate remediation tasks? [Y/N]
+```
+
+### 10. Third-Party Script Compliance
+
+```
+User: "Audit all third-party scripts on the site"
+
+Agent: Third-Party Script Audit
+       ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Pages Scanned: 50
+
+       Scripts Found: 89
+
+       Summary:
+       ┌─────────────────────┬─────────┬─────────┐
+       │ Category            │ Count   │ Approved│
+       ├─────────────────────┼─────────┼─────────┤
+       │ Analytics           │ 4       │ 4       │
+       │ Advertising         │ 12      │ 8       │
+       │ Marketing           │ 8       │ 6       │
+       │ Social              │ 5       │ 5       │
+       │ Utilities           │ 15      │ 12      │
+       │ Unknown             │ 45      │ 0       │
+       └─────────────────────┴─────────┴─────────┘
+
+       Unapproved Scripts (12):
+       
+       1. Tracking Pixel (advertising)
+          Domain: tracker-ad.example.com
+          Found on: 34 pages
+          Issue: Not in approved vendor list
+          Risk: Privacy compliance
+          
+       2. Chat Widget (utility)
+          Domain: chat-support.io
+          Found on: 12 pages
+          Issue: Missing consent check
+          
+       3. Analytics Clone (analytics)
+          Domain: analytics-backup.net
+          Found on: 8 pages
+          Issue: Unknown origin, potential malware
+
+       Compliance Actions:
+       1. Request approval for 4 legitimate scripts
+       2. Remove 8 unapproved tracking scripts
+       3. Investigate "analytics-backup.net" (potential threat)
+
+       → Generate script removal patch? [Y/N]
+```
+
 ## Related Agents
 
 - [Experience Production Agent](experience-production.md) - Apply fixes to content

@@ -334,6 +334,241 @@ Agent: Rollback: Blog Section Migration
 - Real-time personalization needs alternative approach
 - Form submissions require backend integration
 
+## Additional Use Cases
+
+### 4. Multi-language/Multi-region Migration
+
+```
+User: "Migrate our multilingual site (English, Spanish, French) to EDS"
+
+Agent: Multi-language Migration Analysis
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Source Languages:
+       • English (en) - 450 pages - Primary
+       • Spanish (es) - 234 pages
+       • French (fr) - 198 pages
+
+       Language Copy Structure Found:
+       /content/mysite/en (master)
+         └── /content/mysite/es
+         └── /content/mysite/fr
+
+       Migration Strategy: Language Master First
+       ✓ English: Full migration (baseline)
+       ✓ Spanish: Copy from English + translate
+       ✓ French: Copy from English + translate
+
+       EDS Locale Structure:
+       /en/ (default)
+       /es/
+       /fr/
+
+       Generated Locale Configuration:
+       • Root folders: /en, /es, /fr
+       • Navigation: Auto-detected from URL
+       • hreflang tags: Configured
+       • Fallback: en → es → fr
+
+       Spreadsheet Templates Created:
+       • en/ (450 rows)
+       • es/ (234 rows) 
+       • fr/ (198 rows)
+
+       → Preview: https://main--mysite--org.hlx.page/en
+       → Preview: https://main--mysite--org.hlx.page/es
+       → Preview: https://main--mysite--org.hlx.page/fr
+```
+
+**Configuration for multilingual:**
+
+```json
+{
+  "agent": "experience-modernization",
+  "settings": {
+    "languages": ["en", "es", "fr"],
+    "sourceRoot": "/content/mysite",
+    "languageCopyStrategy": "language-master-first",
+    "translationWorkflow": {
+      "enabled": true,
+      "provider": "adobe-translation",
+      "targetLocales": ["es", "fr"]
+    },
+    "hreflang": {
+      "enabled": true,
+      "defaultLocale": "en"
+    }
+  }
+}
+```
+
+### 5. Content Fragment to EDS Model Migration
+
+```
+User: "Migrate our product Content Fragments to EDS"
+
+Agent: Content Fragment Migration Analysis
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Found Content Fragment Models:
+       • Product (45 fragments)
+       • Author (23 fragments)
+       • Location (12 fragments)
+       • Event (34 fragments)
+
+       Migration Mapping:
+       ━━━━━━━━━━━━━━━━━━━━━━
+
+       Product CFM → Franklin Model
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       • name (text) → name field
+       • sku (text) → sku field
+       • price (number) → price field
+       • description (rich text) → description (multiline)
+       • images (asset[]) → images (gallery)
+       •规格 (fragment[]) → specifications (nested)
+       • variants (fragment[]) → variants (repeatable)
+       
+       ✓ Generated: models/product.yaml
+       ✓ Generated: blocks/product-detail/
+       
+       Author CFM → Franklin Model
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━
+       • name (text) → author field
+       • bio (text) → bio (multiline)
+       • photo (asset) → photo (image)
+       • socialLinks (text[]) → social (links)
+       
+       ✓ Generated: models/author.yaml
+       ✓ Generated: blocks/author-bio/
+```
+
+**Content Fragment to Model Mapping:**
+
+| CFM Field Type | EDS Model Field | Notes |
+|----------------|-----------------|-------|
+| `text` | `text` | Single line |
+| `text` (multiline) | `multiline` | Multi-line text |
+| `richtext` | `multiline (html)` | Rich text with formatting |
+| `number` | `number` | Integer or decimal |
+| `boolean` | `select` | true/false options |
+| `date` | `date` | Date picker |
+| `asset` | `image` | Single image reference |
+| `asset[]` | `gallery` | Multiple images |
+| `fragment` | `select (page)` | Single fragment reference |
+| `fragment[]` | `multiline (paths)` | Multiple fragment references |
+| `tag` | `select (tags)` | Tags/metadata |
+| `option` | `select` | Dropdown selection |
+
+### 6. DAM Asset Migration with Metadata
+
+```
+User: "Migrate product images from DAM to EDS with metadata"
+
+Agent: DAM Asset Migration Report
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Source: /content/dam/products (1,247 assets)
+       
+       Asset Types Found:
+       • Images: 892 (jpg, png, webp)
+       • Videos: 45 (mp4, webm)
+       • Documents: 310 (pdf)
+
+       Metadata to Preserve:
+       ✓ Title (845 assets)
+       ✓ Description (723 assets)
+       ✓ Keywords/Tags (1,102 assets)
+       ✓ Copyright (892 assets)
+       ✓ Create Date (all)
+       
+       Migration Strategy:
+       ━━━━━━━━━━━━━━━━━━━━
+       • Folder structure: /content/dam → /media
+       • Image optimization: WebP + responsive
+       • Video: Transcode to HLS
+       • PDF: Keep original + generate thumbnail
+       
+       Processing Assets...
+       ━━━━━━━━━━━━━━━━━━━━
+       ✓ Optimized: 892 images → WebP
+       ✓ Generated: 2,676 responsive variants
+       ✓ Transcoded: 45 videos → HLS
+       ✓ Thumbnails: 310 PDFs
+       
+       Metadata Mapping:
+       • dc:title → alt text
+       • dc:description → caption
+       • cq:tags → keywords (frontmatter)
+       
+       Generated Frontmatter Example:
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       ---
+       title: "Summer Collection Hero"
+       description: "Featured product from summer 2024"
+       keywords: ["summer", "2024", "featured"]
+       copyright: "© 2024 Company Name"
+       ---
+       
+       → Preview: https://main--mysite--org.hlx.page/media
+       → Assets: 1,247 migrated
+```
+
+**DAM Migration Configuration:**
+
+```json
+{
+  "assetMigration": {
+    "enabled": true,
+    "sourceRoot": "/content/dam",
+    "targetRoot": "/media",
+    "strategy": {
+      "images": {
+        "format": "webp",
+        "quality": 80,
+        "responsive": true,
+        "breakpoints": [400, 800, 1200, 1600, 2000]
+      },
+      "videos": {
+        "transcode": true,
+        "formats": ["hls", "mp4"]
+      },
+      "documents": {
+        "keepOriginal": true,
+        "generateThumbnail": true
+      }
+    },
+    "metadata": {
+      "preserve": ["dc:title", "dc:description", "cq:tags", "dc:rights"],
+      "mapToFrontmatter": true
+    }
+  }
+}
+```
+
+## Migration Playbooks
+
+### Retail/E-commerce Migration Playbook
+
+| Phase | Tasks | Duration |
+|-------|-------|----------|
+| 1. Assessment | Component audit, traffic analysis | 1 week |
+| 2. Design | Block design, mobile-first approach | 1 week |
+| 3. Migration | Products, categories, content | 2 weeks |
+| 4. Integration | Cart, checkout, payment | 2 weeks |
+| 5. Testing | UAT, performance, security | 1 week |
+| 6. Launch | DNS switch, monitoring | 1 week |
+
+### Publishing/Media Migration Playbook
+
+| Phase | Tasks | Duration |
+|-------|-------|----------|
+| 1. Assessment | Article types, asset volume | 3 days |
+| 2. Model Design | Article, author, category models | 1 week |
+| 3. Content Migration | Articles, authors, archives | 1 week |
+| 4. SEO Preservation | Redirects, metadata, sitemap | 3 days |
+| 5. Launch | Go-live, monitoring | 3 days |
+
 ## Related Agents
 
 - [Experience Production Agent](experience-production.md) - Create new EDS content

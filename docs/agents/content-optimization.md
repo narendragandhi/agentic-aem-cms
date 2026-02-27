@@ -352,6 +352,197 @@ Agent: Optimization Recommendations
        Would you like me to proceed with any of these?
 ```
 
+## Advanced Use Cases
+
+### 5. Real User Monitoring (RUM) Analysis
+
+```
+User: "Analyze RUM data for the past week and identify optimization opportunities"
+
+Agent: RUM Analysis Report: Jan 15-21
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Sessions Analyzed: 145,234
+       
+       Core Web Vitals Distribution:
+       ┌─────────┬─────────┬─────────┬─────────┐
+       │ Metric  │ Good    │ Needs   │ Poor    │
+       │         │         │ Improve │         │
+       ├─────────┼─────────┼─────────┼─────────┤
+       │ LCP     │ 72%     │ 18%     │ 10%     │
+       │ INP     │ 85%     │ 10%     │ 5%      │
+       │ CLS     │ 91%     │ 6%      │ 3%      │
+       └─────────┴─────────┴─────────┴─────────┘
+
+       Pages Requiring Attention:
+       
+       1. /products/* (LCP: 4.2s - Poor)
+          Root cause: Hero image 2.8MB, no lazy loading
+          Fix: Compress to 150KB WebP, add eager=false
+          
+       2. /checkout (INP: 890ms - Poor)
+          Root cause: Main thread blocking on validation
+          Fix: Move validation to web worker
+          
+       3. /home (CLS: 0.25 - Poor)
+          Root cause: Dynamic content shifts layout
+          Fix: Reserve space for dynamic elements
+
+       → Generate optimization tasks? [Y/N]
+```
+
+### 6. Content Decay Detection
+
+```
+User: "Find content that hasn't been updated in over 6 months"
+
+Agent: Content Decay Analysis
+       ━━━━━━━━━━━━━━━━━━━━━━
+
+       Threshold: 180 days since last update
+       Scope: /content/mysite/en
+
+       Stale Content Found: 234 pages
+
+       By Category:
+       • Product pages: 89 (avg age: 245 days)
+       • Blog posts: 67 (avg age: 312 days)
+       • Landing pages: 45 (avg age: 198 days)
+       • Support docs: 33 (avg age: 287 days)
+
+       High-Traffic Stale Pages (prioritize):
+       ┌────────────────────────┬─────────────┬───────────┐
+       │ Page                   │ Monthly PV   │ Days Old  │
+       ├────────────────────────┼─────────────┼───────────┤
+       │ /products/enterprise   │ 12,450      │ 267       │
+       │ /pricing               │ 8,920        │ 198       │
+       │ /blog/industry-trends  │ 6,780        │ 345       │
+       └────────────────────────┴─────────────┴───────────┘
+
+       Recommendations:
+       1. Update 89 product pages with current pricing
+       2. Review 67 blog posts for accuracy
+       3. Archive 23 pages with <100 monthly visits
+
+       → Create update tasks? [Y/N]
+```
+
+### 7. Image Format Modernization
+
+```
+User: "Convert all legacy PNG images to WebP with AVIF fallback"
+
+Agent: Image Format Modernization
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Source: /content/dam
+       Format: PNG only
+       Total: 1,847 images
+
+       Conversion Plan:
+       ┌────────────────┬──────────┬────────────┐
+       │ Original Size │ WebP     │ AVIF       │
+       ├────────────────┼──────────┼────────────┤
+       │ 2.3 GB        │ 680 MB   │ 420 MB     │
+       │ (100%)        │ (-70%)   │ (-82%)     │
+       └────────────────┴──────────┴────────────┘
+
+       Processing:
+       ✓ Converted: 450 images (batch 1/4)
+       ✓ Converted: 462 images (batch 2/4)
+       ✓ Converted: 467 images (batch 3/4)
+       ✓ Converted: 468 images (batch 4/4)
+
+       Generated:
+       • 1,847 WebP variants
+       • 1,847 AVIF variants
+       • 1,847 picture element configs
+
+       CDN Cache:
+       → Automatic invalidation scheduled
+
+       → Total savings: 1.88 GB (-81%)
+```
+
+### 8. Personalized Content Variants by Segment
+
+```
+User: "Create content variants for B2B vs B2C visitors on the pricing page"
+
+Agent: Segment-Based Personalization
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Segments Defined:
+       1. B2B Visitors (company email, >5 page views)
+       2. B2C Visitors (personal email, <3 page views)
+       3. Returning Customers (has purchase cookie)
+
+       Pricing Page Variants:
+
+       B2B Variant:
+       → "Volume discounts available"
+       → "Request a quote" CTA
+       → Show "Enterprise" tier prominently
+       → Include case studies section
+
+       B2C Variant:
+       → "Starting at $29/month"
+       → "Start free trial" CTA
+       → Show "Personal" tier prominently
+       → Include testimonials section
+
+       Returning Customer:
+       → "Welcome back, [name]"
+       → "Continue where you left off"
+       → Show previously viewed products
+
+       → Deploy personalization rules? [Y/N]
+```
+
+### 9. SEO Structured Data Generation
+
+```
+User: "Add structured data to all product pages"
+
+Agent: Structured Data Generation
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Pages: 234 product pages
+       Schema: Product, Offer, BreadcrumbList
+
+       Processing:
+       ✓ Analyzed 234 pages
+       ✓ Extracted product data
+       ✓ Generated JSON-LD
+
+       Generated Schema Types:
+       ┌─────────────────┬──────────┐
+       │ Schema Type     │ Count    │
+       ├─────────────────┼──────────┤
+       │ Product         │ 234      │
+       │ Offer           │ 456      │
+       │ BreadcrumbList  │ 234      │
+       │ FAQPage         │ 67       │
+       └─────────────────┴──────────┘
+
+       Sample Generated (product-page):
+       ```json
+       {
+         "@context": "https://schema.org",
+         "@type": "Product",
+         "name": "Enterprise Widget",
+         "description": "...",
+         "offers": {
+           "@type": "Offer",
+           "priceCurrency": "USD",
+           "price": "999.00"
+         }
+       }
+       ```
+
+       → Inject into all 234 pages? [Y/N]
+```
+
 ## Best Practices
 
 1. **Data-Driven Decisions**: Let tests run to statistical significance

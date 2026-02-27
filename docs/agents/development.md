@@ -385,6 +385,198 @@ Agent Actions in IDE:
 4. **Documentation**: Agent can generate documentation from code
 5. **CI Integration**: Integrate analysis into build pipeline
 
+## Advanced Use Cases
+
+### 7. Memory Leak Detection
+
+```
+User: "Investigate potential memory leaks in the AEM instance"
+
+Agent: Memory Leak Analysis
+       ━━━━━━━━━━━━━━━━━
+
+       Time Range: Last 7 days
+       Heap Dumps Analyzed: 3
+
+       Memory Trend:
+       Day 1: 2.1 GB used (of 4 GB)
+       Day 3: 2.8 GB used
+       Day 5: 3.4 GB used
+       Day 7: 3.9 GB used (and growing)
+
+       Detected Leaks:
+
+       1. ResourceResolver Leak (High)
+          Location: com.example.core.servlets.ProductServlet:89
+          Issue: ResourceResolver not closed in finally block
+          Evidence: 234 unclosed ResourceResolver instances
+          Impact: ~500MB heap retained
+
+          Fix:
+          ```java
+          // Before
+          ResourceResolver rr = resolverFactory.getResourceResolver();
+          Resource r = rr.getResource(path);
+          // Missing: rr.close()
+
+          // After
+          try (ResourceResolver rr = resolverFactory.getResourceResolver()) {
+              Resource r = rr.getResource(path);
+          }
+          ```
+
+       2. Cache Growing Unbounded (Medium)
+          Location: com.example.core.services.ProductCache
+          Issue: Cache has no eviction policy
+          Entries: 15,234 cached products
+          Impact: ~800MB heap
+
+          Fix: Add LRU eviction or size limit
+
+       3. Event Listener Not Unregistered (Low)
+          Location: com.example.core.listeners.PageEventListener
+          Issue: Not cleaning up on deactivate
+          Events queued: 45,000 unprocessed
+
+       → Generate fix patches? [Y/N]
+```
+
+### 8. Performance Profiling
+
+```
+User: "Profile the homepage load time"
+
+Agent: Performance Profile: Homepage
+       ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       URL: https://mysite.com/
+       Runs: 5
+       Average: 3.2s
+
+       Waterfall Analysis:
+       ┌─────────────────────────────────────┬──────────┐
+       │ Stage                               │ Duration │
+       ├─────────────────────────────────────┼──────────┤
+       │ DNS Lookup                          │ 45ms     │
+       │ TCP Connect                         │ 32ms     │
+       │ SSL Handshake                      │ 89ms     │
+       │ TTFB (Time to First Byte)          │ 890ms    │
+       │ HTML Download                      │ 120ms    │
+       │ JS Execution                       │ 1,450ms  │
+       │ CSS Processing                     │ 234ms    │
+       │ DOM Build                          │ 156ms    │
+       │ Image Loading                      │ 890ms    │
+       └─────────────────────────────────────┴──────────┘
+
+       Bottlenecks Identified:
+
+       1. JS Execution (1,450ms) - Critical
+          Top culprits:
+          • analytics.js: 450ms
+          • product-service.js: 380ms
+          • recommendations.js: 290ms
+          • ui-framework.js: 330ms
+
+          Recommendations:
+          • Defer analytics.js (no above-fold dependency)
+          • Lazy-load recommendations
+          • Code-split ui-framework
+
+       2. TTFB (890ms) - High
+          Root cause: Sling Model execution
+          Slowest model: NavigationModel (340ms)
+          Queries executed: 23 per request
+
+          Recommendations:
+          • Add caching to NavigationModel
+          • Optimize Sightly calls
+
+       → Generate optimization tasks? [Y/N]
+```
+
+### 9. Index Health Check
+
+```
+User: "Analyze Oak index health"
+
+Agent: Oak Index Analysis
+       ━━━━━━━━━━━━━━━━━
+
+       Indexes Found: 47
+
+       Index Health Report:
+       ┌────────────────────────┬────────────┬───────────┐
+       │ Index                 │ Size       │ Status    │
+       ├────────────────────────┼────────────┼───────────�┤
+       │ default-g             │ 2.4 GB     │ Healthy   │
+       │ pages-g               │ 890 MB     │ Healthy   │
+       │ assets-g              │ 1.1 GB     │ Healthy   │
+       │ product-search        │ 45 MB      │ ⚠ Warning │
+       │ dynamic-find          │ 12 MB      │ ⚠ Warning │
+       └────────────────────────┴────────────┴───────────┘
+
+       Issues:
+
+       1. product-search index (Warning)
+          Problem: Missing index for filter query
+          Query using: /jcr:root/content//*[filter]
+          Solution: Add property index for "filter"
+
+       2. dynamic-find (Warning)
+          Problem: Full-text index on large property
+          Suggestion: Use property index instead
+
+       3. Unused indexes (2)
+          • legacy-products (not queried in 30 days)
+          • old-search (replaced by product-search
+
+       Recommendations:
+       1. Add property indexes for frequently filtered fields
+       2. Remove unused legacy indexes (~57 MB)
+       3. Consider index suggestions for slow queries
+
+       → Apply index changes? [Y/N]
+```
+
+### 10. Dispatcher Cache Invalidation Analysis
+
+```
+User: "Why is the dispatcher cache not invalidating properly?"
+
+Agent: Dispatcher Cache Analysis
+       ━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Recent Invalidation Requests: 234
+       Successful: 189 (81%)
+       Failed: 45 (19%)
+
+       Failure Analysis:
+
+       1. Invalid Paths (23 failures)
+          Invalidated: /content/not-exist
+          Reason: Path doesn't exist in AEM
+
+       2. Permission Denied (12 failures)
+          User: anonymous
+          Issue: Invalidation requires admin session
+
+       3. Regex Pattern Mismatch (10 failures)
+          Pattern: /content/mysite/*.html
+          Tried: /content/mysite/products/item.html
+          Issue: Glob syntax incorrect
+
+       Current Configuration:
+       /statfileslevel = "2"
+       /invalidate = ["/content/mysite/"]
+       
+       Recommendations:
+       1. Fix glob patterns: * → **
+       2. Use service user for invalidation
+       3. Add path validation before invalidation
+
+       → Update dispatcher configuration? [Y/N]
+```
+
 ## Related Agents
 
 - [Experience Production Agent](experience-production.md) - Create content after fixing issues
@@ -393,7 +585,7 @@ Agent Actions in IDE:
 
 ## Resources
 
-- [Cloud Manager](https://experienceleague.adobe.com/docs/experience-manager-cloud-manager/content/introduction.html)
+- [Cloud Manager](https://experienceleague.adobe.com/docs/cloud-manager/content/introduction.html)
 - [AEM Debugging](https://experienceleague.adobe.com/docs/experience-manager-cloud-service/content/implementing/developing/logging.html)
 - [Dispatcher Documentation](https://experienceleague.adobe.com/docs/experience-manager-dispatcher/using/dispatcher.html)
 - [Oak Query Engine](https://jackrabbit.apache.org/oak/docs/query/query-engine.html)

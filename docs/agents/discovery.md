@@ -370,6 +370,200 @@ Content-Type: application/json
 }
 ```
 
+## Advanced Use Cases
+
+### 6. Content Dependency Graph
+
+```
+User: "Show me all dependencies for the product page template"
+
+Agent: Dependency Graph: product-page Template
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Template: /conf/mysite/templates/product-page
+
+       Direct Dependencies:
+       ├── Components (12)
+       │   ├── mysite/components/hero
+       │   ├── mysite/components/product-grid
+       │   ├── mysite/components/specs-table
+       │   ├── mysite/components/cta
+       │   └── ...
+       ├── Content Fragments (3)
+       │   ├── Product (model)
+       │   ├── ProductVariant (model)
+       │   └── ProductCategory (model)
+       ├── Experience Fragments (2)
+       │   ├── header (navigation)
+       │   └── footer
+       ├── Templates (2)
+       │   ├── page (parent)
+       │   └── global
+       └── Workflows (1)
+           └── product-approval
+
+       Transitive Dependencies:
+       • 45 assets referenced
+       • 23 tags used
+       • 8 cloud configurations
+
+       Impact Analysis:
+       ⚠ Changing hero component affects:
+          - 234 product pages
+          - 12 landing pages
+          - 5 experience fragments
+
+       → Show full dependency tree? [Y/N]
+```
+
+### 7. API Documentation Search
+
+```
+User: "Find all documentation related to authentication APIs"
+
+Agent: API Documentation Search: Authentication
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Query: "authentication API OAuth login"
+       
+       Results: 28 pages, 12 code samples, 5 videos
+
+       Documentation Pages:
+       ├── /content/mysite/en/docs/api/auth/overview
+       │   Authentication Overview - 5 min read
+       │
+       ├── /content/mysite/en/docs/api/auth/oauth
+       │   OAuth 2.0 Implementation Guide - 12 min read
+       │
+       ├── /content/mysite/en/docs/api/auth/saml
+       │   SAML Integration - 8 min read
+       │
+       ├── /content/mysite/en/docs/api/auth/mfa
+       │   Multi-Factor Auth Setup - 6 min read
+       │
+       └── ... (24 more)
+
+       Code Samples:
+       ├── /content/dam/code-samples/auth-client.java
+       ├── /content/dam/code-samples/auth-node.js
+       └── ... (10 more)
+
+       Related Topics:
+       • Security best practices
+       • API key management
+       • Token refresh flows
+
+       → Open first result? [Y/N]
+```
+
+### 8. Orphan Content Detection
+
+```
+User: "Find all pages not linked from anywhere"
+
+Agent: Orphan Content Analysis
+       ━━━━━━━━━━━━━━━━━━━━━━━
+
+       Scope: /content/mysite/en
+       Total Pages: 1,247
+
+       Orphan Pages Found: 34
+
+       By Category:
+       ┌─────────────────────┬────────┐
+       │ Type                │ Count  │
+       ├─────────────────────┼────────� │
+       │ Product pages      │ 12     │
+       │ Blog posts          │ 8      │
+       │ Landing pages       │ 6      │
+       │ Documentation       │ 5      │
+       │ Error pages         │ 3      │
+       └─────────────────────┴────────┘
+
+       Sample Orphans:
+       • /products/legacy-widget (last linked: 14 months ago)
+       • /blog/archived-post-2019 (never linked)
+       • /campaigns/old-promo (linked from deleted page)
+
+       Actions Available:
+       1. Create navigation links (recommended for active content)
+       2. Add to sitemap (for SEO)
+       3. Redirect to parent category
+       4. Archive (for inactive content)
+       5. Delete (for deprecated content)
+
+       → Generate remediation plan? [Y/N]
+```
+
+### 9. Content Usage Analytics by Author
+
+```
+User: "Show me content performance by author"
+
+Agent: Author Content Analytics
+       ━━━━━━━━━━━━━━━━━━━━━━━
+
+       Time Range: Last 30 days
+
+       Top Authors by Views:
+       ┌─────────────────┬─────────────┬────────────┬──────────┐
+       │ Author          │ Pages       │ Total Views│ Avg View │
+       ├─────────────────┼─────────────┼────────────┼──────────┤
+       │ John Smith      │ 45          │ 125,400    │ 2,786    │
+       │ Sarah Johnson   │ 32          │ 89,200     │ 2,788    │
+       │ Mike Chen       │ 28          │ 45,600     │ 1,629    │
+       │ Emily Brown     │ 67          │ 34,800     │ 519      │
+       └─────────────────┴─────────────┴────────────┴──────────┘
+
+       Top Performing Content:
+       1. "Enterprise Pricing Guide" - 28,450 views (John Smith)
+       2. "API Integration Tutorial" - 22,100 views (Sarah Johnson)
+       3. "Security Best Practices" - 18,900 views (John Smith)
+
+       Underperforming (>30 days old, <100 views):
+       • "Legacy Widget Docs" - 45 views (Mike Chen)
+       • "Deprecated Feature Guide" - 23 views (Emily Brown)
+
+       → Export report? [Y/N]
+```
+
+### 10. Cross-Language Content Consistency
+
+```
+User: "Find all translated pages that differ significantly from English"
+
+Agent: Translation Consistency Analysis
+       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+       Base Language: English (en)
+       Target Languages: es, fr, de, ja
+
+       Analysis Method: Semantic similarity comparison
+
+       Low Similarity (<70%):
+       ┌─────────────────────┬────────┬──────────┐
+       │ English Source      │ Lang   │ Similar  │
+       ├─────────────────────┼────────┼──────────┤
+       │ /products/enterprise│ es     │ 65%      │
+       │ /pricing/plans      │ fr     │ 58%      │
+       │ /about/team         │ de     │ 62%      │
+       │ /docs/api/start     │ ja     │ 71%      │
+       └─────────────────────┴────────┴──────────┘
+
+       Issues Detected:
+       • Spanish: Technical terms not translated consistently
+       • French: Pricing section significantly shortened
+       • German: Team page has outdated information
+       • Japanese: Code examples not localized
+
+       Recommendations:
+       1. Review 12 pages for translation quality
+       2. Update translation memory for technical terms
+       3. Request retranslation for 4 pages
+
+       → Create review tasks? [Y/N]
+```
+
 ## Best Practices
 
 1. **Structured Metadata**: Better metadata = better search results
