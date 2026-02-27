@@ -1,312 +1,275 @@
 # Agentic CMS Playground
 
-An interactive environment for experimenting with AI agents for AEM content operations.
-
-## Overview
-
-The playground provides a safe, sandboxed environment to:
-- Test agent prompts before production use
-- Explore agent capabilities
-- Validate integration patterns
-- Train team members on agentic workflows
-
-## Quick Start
-
-### Option 1: Web Playground (Coming Soon)
-
-Visit [playground.agentic-cms.dev](https://playground.agentic-cms.dev) for a hosted interactive environment.
-
-### Option 2: Local Development
-
-```bash
-# Clone the repository
-git clone https://github.com/narendragandhi/agentic-aem-cms.git
-cd agentic-aem-cms/playground
-
-# Install dependencies
-npm install
-
-# Configure environment
-cp .env.example .env
-# Edit .env with your AEM credentials
-
-# Start the playground
-npm run dev
-```
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                      PLAYGROUND                              │
-├─────────────────────────────────────────────────────────────┤
-│                                                              │
-│  ┌─────────────────────────────────────────────────────┐    │
-│  │                   Web Interface                      │    │
-│  │  ┌─────────┐  ┌─────────┐  ┌─────────┐             │    │
-│  │  │ Prompt  │  │ Agent   │  │ Results │             │    │
-│  │  │ Editor  │  │ Selector│  │ Viewer  │             │    │
-│  │  └─────────┘  └─────────┘  └─────────┘             │    │
-│  └─────────────────────────────────────────────────────┘    │
-│                          │                                   │
-│                          ▼                                   │
-│  ┌─────────────────────────────────────────────────────┐    │
-│  │              Orchestrator Simulator                  │    │
-│  │  • Intent Parsing    • Plan Generation              │    │
-│  │  • Agent Selection   • Execution Trace              │    │
-│  └─────────────────────────────────────────────────────┘    │
-│                          │                                   │
-│              ┌───────────┴───────────┐                      │
-│              ▼                       ▼                       │
-│  ┌─────────────────────┐  ┌─────────────────────┐          │
-│  │   Mock AEM APIs     │  │   Real AEM APIs     │          │
-│  │   (Sandbox Mode)    │  │   (Live Mode)       │          │
-│  └─────────────────────┘  └─────────────────────┘          │
-│                                                              │
-└─────────────────────────────────────────────────────────────┘
-```
+An interactive environment for experimenting with AI-powered AEM content operations.
 
 ## Features
 
-### Prompt Editor
+- **6 AI Agents**: Discovery, Production, Optimization, Modernization, Development, Governance
+- **Natural Language Interface**: Describe what you want in plain English
+- **Real AEM Integration**: Connect to your local AEM SDK
+- **AI-Powered Intent Parsing**: Uses Ollama for intelligent prompt understanding
+- **Sandbox Mode**: Test with mock data without affecting your AEM instance
+- **Prompt History**: Save and reuse your favorite prompts
+- **Advanced Results**: Filtering, sorting, pagination, and export (JSON/CSV)
 
-Write and test natural language prompts:
+## Quick Start
 
-```
-┌─────────────────────────────────────────────────────────┐
-│ Prompt Editor                                            │
-├─────────────────────────────────────────────────────────┤
-│                                                          │
-│  Find all product pages under /content/mysite/products  │
-│  that haven't been modified in the last 90 days and     │
-│  create a report showing their last modified date,      │
-│  author, and current publish status.                    │
-│                                                          │
-│  [Run ▶]  [Save Template]  [Share]                      │
-└─────────────────────────────────────────────────────────┘
-```
+### Prerequisites
 
-### Agent Selector
+- Node.js 18+
+- AEM as a Cloud Service SDK (optional, for live mode)
+- Ollama (optional, for AI-powered parsing)
 
-Choose which agent(s) to use:
+### Installation
 
-| Agent | Description | Best For |
-|-------|-------------|----------|
-| Experience Production | Content CRUD | Creating, updating pages |
-| Experience Modernization | EDS Migration | Converting to Edge Delivery |
-| Content Optimization | Performance | A/B tests, image optimization |
-| Discovery | Search & Analysis | Finding content, reports |
-| Development | Technical | Debugging, logs, builds |
-| Governance | Compliance | Validation, accessibility |
-| Auto | Let orchestrator decide | General queries |
+```bash
+# Install dependencies
+npm install
 
-### Execution Trace
+# Copy environment config
+cp .env.example .env.local
 
-See exactly what happens:
-
-```json
-{
-  "trace": {
-    "intent": {
-      "action": "SEARCH",
-      "target": "pages",
-      "filters": {
-        "path": "/content/mysite/products",
-        "lastModified": { "olderThan": "90d" }
-      },
-      "output": "report"
-    },
-    "plan": [
-      { "step": 1, "action": "query_content", "agent": "discovery" },
-      { "step": 2, "action": "enrich_metadata", "agent": "discovery" },
-      { "step": 3, "action": "generate_report", "agent": "discovery" }
-    ],
-    "execution": [
-      { "step": 1, "status": "complete", "duration": 1250, "results": 47 },
-      { "step": 2, "status": "complete", "duration": 890 },
-      { "step": 3, "status": "complete", "duration": 340 }
-    ]
-  }
-}
+# Start development server
+npm run dev
 ```
 
-### Results Viewer
-
-View and export results:
-
-- **Table View** - Spreadsheet-style data
-- **JSON View** - Raw API responses
-- **Preview** - Visual content preview
-- **Export** - CSV, JSON, PDF
-
-## Modes
-
-### Sandbox Mode (Default)
-
-Uses mock AEM APIs - safe for experimentation:
-- No real content changes
-- Instant responses
-- Simulated data
-- Rate limit testing
-
-### Live Mode
-
-Connects to real AEM instance:
-- Requires authentication
-- Read-only by default
-- Write operations need explicit approval
-- Audit logging enabled
+The playground will be available at **http://localhost:3000**
 
 ## Configuration
 
 ### Environment Variables
 
-```bash
-# .env file
+Edit `.env.local` to configure:
 
+```bash
 # Mode: sandbox | live
-PLAYGROUND_MODE=sandbox
+PLAYGROUND_MODE=live
 
 # AEM Connection (for live mode)
-AEM_AUTHOR_URL=https://author-p12345-e67890.adobeaemcloud.com
-AEM_PUBLISH_URL=https://publish-p12345-e67890.adobeaemcloud.com
+AEM_AUTHOR_URL=http://localhost:4502
+AEM_USERNAME=admin
+AEM_PASSWORD=admin
 
-# Authentication
-AEM_CLIENT_ID=your-client-id
-AEM_CLIENT_SECRET=your-client-secret
-AEM_IMS_ORG=your-org@AdobeOrg
+# Ollama (for AI parsing)
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=llama3.2
 
-# AI Provider
-AI_PROVIDER=anthropic
-AI_API_KEY=your-api-key
-AI_MODEL=claude-3-opus
-
-# Features
+# Feature Flags
 ENABLE_WRITE_OPERATIONS=false
-ENABLE_PUBLISH_OPERATIONS=false
-MAX_ITEMS_PER_OPERATION=100
+MAX_RESULTS=100
 ```
 
-## Sample Prompts
+### Setting Up AEM SDK
 
-### Content Discovery
+1. Download AEM as a Cloud Service SDK from [Software Distribution](https://experience.adobe.com/#/downloads)
 
-```
-Find all pages containing the word "deprecated" in their title
-or description, excluding anything under /content/dam
-```
+2. Start the Author instance:
+   ```bash
+   java -jar aem-author-p4502.jar
+   ```
 
-### Bulk Operations
+3. Access AEM at http://localhost:4502 (admin/admin)
 
-```
-For all product pages with empty meta descriptions,
-generate a description based on the page title and first
-paragraph, then show me a preview before applying
-```
+4. Create sample content under `/content/mysite`
 
-### Migration Analysis
+### Setting Up Ollama
 
-```
-Analyze the components used on /content/mysite/en/homepage
-and show me which ones have EDS block equivalents and
-which need custom block development
-```
+1. Install Ollama from [ollama.ai](https://ollama.ai)
 
-### Governance Check
+2. Pull a model:
+   ```bash
+   ollama pull llama3.2
+   ```
 
-```
-Run accessibility validation on all pages published
-in the last 7 days and generate a report grouped
-by severity level
-```
+3. Start Ollama:
+   ```bash
+   ollama serve
+   ```
 
-## Keyboard Shortcuts
+The playground works without Ollama using fallback intent parsing.
+
+## Usage
+
+### Sample Prompts
+
+**Discovery Agent:**
+- "Find all pages modified in the last 7 days"
+- "Find pages containing 'deprecated' in their title"
+- "List all pages under /content/mysite/products"
+
+**Optimization Agent:**
+- "Analyze images in the DAM"
+- "Check performance of product pages"
+- "List images larger than 1MB"
+
+**Governance Agent:**
+- "Check compliance of recent pages"
+- "Validate accessibility on homepage"
+- "Run brand compliance check"
+
+**Modernization Agent:**
+- "Analyze pages for EDS migration"
+- "Check which components are EDS-ready"
+- "Show migration effort for product pages"
+
+**Development Agent:**
+- "Debug replication queue"
+- "Check bundle status"
+- "Show recent error logs"
+
+### Keyboard Shortcuts
 
 | Shortcut | Action |
 |----------|--------|
 | `Cmd/Ctrl + Enter` | Run prompt |
-| `Cmd/Ctrl + S` | Save as template |
-| `Cmd/Ctrl + K` | Open command palette |
-| `Cmd/Ctrl + /` | Toggle comments |
-| `Escape` | Cancel operation |
+| `Cmd/Ctrl + K` | Focus prompt editor |
+| `Escape` | Close dropdowns |
+
+### Modes
+
+**Sandbox Mode (Orange)**
+- Uses mock data
+- No AEM connection required
+- Safe for testing prompts
+
+**Live Mode (Green)**
+- Connects to real AEM SDK
+- Returns actual content
+- Write operations disabled by default
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────┐
+│                  Next.js Frontend                   │
+├─────────────────────────────────────────────────────┤
+│  Prompt Editor → Agent Selector → Results Viewer   │
+│         ↓              ↓              ↑            │
+├─────────────────────────────────────────────────────┤
+│                  API Routes                         │
+│  /api/playground/run  →  Orchestrator  →  Agents   │
+├─────────────────────────────────────────────────────┤
+│              External Services                      │
+│     AEM SDK (4502)    |    Ollama (11434)         │
+└─────────────────────────────────────────────────────┘
+```
+
+### Agents
+
+| Agent | Description | Actions |
+|-------|-------------|---------|
+| Discovery | Search and analyze content | search, find, list, audit |
+| Production | Create and modify content | create, update, delete, publish |
+| Optimization | Performance and optimization | optimize, analyze-performance |
+| Modernization | EDS migration analysis | migrate, transform, convert |
+| Development | Debugging and troubleshooting | debug, troubleshoot, build |
+| Governance | Compliance and validation | validate, check-compliance |
 
 ## API Reference
 
-### Run Prompt
+### POST /api/playground/run
 
-```bash
-POST /api/playground/run
+Execute a prompt.
 
+**Request:**
+```json
 {
-  "prompt": "Find all draft pages",
+  "prompt": "Find all pages modified in the last 7 days",
   "agent": "auto",
-  "mode": "sandbox",
-  "options": {
-    "dryRun": true,
-    "maxResults": 50
+  "mode": "live"
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "path": "/content/mysite/en/products",
+      "title": "Products",
+      "type": "page",
+      "lastModified": "2024-03-15T10:30:00Z"
+    }
+  ],
+  "trace": {
+    "intent": { "action": "search", "target": "pages" },
+    "plan": { "steps": [...] },
+    "status": "completed"
   }
 }
 ```
 
-### Get Templates
+### GET /api/aem/health
 
-```bash
-GET /api/playground/templates
+Check AEM connection status.
 
-Response:
-{
-  "templates": [
-    {
-      "id": "content-audit",
-      "name": "Content Audit",
-      "prompt": "...",
-      "agent": "discovery"
-    }
-  ]
-}
+### GET /api/ollama/health
+
+Check Ollama connection status.
+
+## Development
+
+### Project Structure
+
+```
+playground/
+├── app/
+│   ├── page.tsx              # Main UI
+│   ├── layout.tsx            # App layout
+│   └── api/                  # API routes
+├── components/
+│   ├── prompt-editor.tsx     # Prompt input
+│   ├── agent-selector.tsx    # Agent selection
+│   ├── results-viewer.tsx    # Results display
+│   ├── execution-trace.tsx   # Trace visualization
+│   ├── connection-status.tsx # Status indicators
+│   └── mode-toggle.tsx       # Sandbox/Live toggle
+├── lib/
+│   ├── aem-client.ts         # AEM HTTP client
+│   ├── ollama-client.ts      # Ollama client
+│   ├── orchestrator.ts       # Agent orchestration
+│   └── agents/               # Agent implementations
+└── public/
 ```
 
-### Save Template
+### Building for Production
 
 ```bash
-POST /api/playground/templates
+npm run build
+npm start
+```
 
-{
-  "name": "My Template",
-  "prompt": "...",
-  "agent": "auto",
-  "tags": ["audit", "governance"]
-}
+### Running Tests
+
+```bash
+npm test
 ```
 
 ## Troubleshooting
 
-### Common Issues
+### "Connection refused" to AEM
 
-**"Connection refused" in live mode**
-- Check AEM URLs are correct
-- Verify firewall allows connection
-- Confirm credentials are valid
+1. Ensure AEM SDK is running on port 4502
+2. Check credentials in `.env.local`
+3. Verify CORS is configured in AEM
 
-**"Rate limit exceeded"**
-- Reduce batch size
-- Add delays between operations
-- Use sandbox mode for testing
+### "Ollama not responding"
 
-**"Agent not responding"**
-- Check AI API key is valid
-- Verify model is available
-- Check network connectivity
+1. Check if Ollama is running: `ollama list`
+2. Verify model is downloaded: `ollama pull llama3.2`
+3. The playground will use fallback parsing if Ollama is unavailable
 
-## Coming Soon
+### "No results returned"
 
-- [ ] Collaborative sessions
-- [ ] Prompt version history
-- [ ] Performance benchmarks
-- [ ] Custom agent definitions
-- [ ] Integration testing mode
-- [ ] Workflow recording
+1. Ensure content exists at the queried path
+2. Check AEM QueryBuilder is enabled
+3. Verify user has read permissions
 
-## Feedback
+## Contributing
 
-Report issues or suggest features at [GitHub Issues](https://github.com/narendragandhi/agentic-aem-cms/issues).
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines.
+
+## License
+
+Apache 2.0 - See [LICENSE](../LICENSE)
