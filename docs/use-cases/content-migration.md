@@ -198,7 +198,7 @@ Agent: Content Migration: Products Section
 
        After (Markdown):
        # Widget Pro
-       [Buy Now](/buy)
+       [Buy Now](https://example.com/buy)
 
        → Estimated completion: 15 minutes
 ```

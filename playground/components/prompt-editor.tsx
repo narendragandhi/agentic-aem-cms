@@ -13,7 +13,7 @@ interface PromptHistory {
 }
 
 interface PromptEditorProps {
-  onSubmit: (prompt: string) => void;
+  onSubmit: (prompt: string, confirmText: string, dryRunDelete: boolean) => void;
   isLoading: boolean;
 }
 
@@ -22,6 +22,16 @@ const MAX_HISTORY = 20;
 
 export function PromptEditor({ onSubmit, isLoading }: PromptEditorProps) {
   const [prompt, setPrompt] = useState('');
+  const [confirmText, setConfirmText] = useState('');
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
+  const [dryRunDelete, setDryRunDelete] = useState(false);
+  const writeEnabled = process.env.NEXT_PUBLIC_ENABLE_WRITE_OPERATIONS === 'true';
+  const writeAllowlist =
+    process.env.NEXT_PUBLIC_WRITE_PATH_ALLOWLIST || '/content';
+  const writeConfirmPhrase =
+    process.env.NEXT_PUBLIC_WRITE_CONFIRMATION_PHRASE || 'CONFIRM WRITE';
+  const authMode = process.env.NEXT_PUBLIC_AEM_AUTH_MODE || 'basic';
   const [showTemplates, setShowTemplates] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [history, setHistory] = useState<PromptHistory[]>([]);
@@ -86,6 +96,9 @@ export function PromptEditor({ onSubmit, isLoading }: PromptEditorProps) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [prompt, isLoading]);
 
+  const isWriteIntent = (text: string) =>
+    /(create|add|update|modify|delete|remove|publish)/i.test(text);
+
   const handleSubmitPrompt = () => {
     if (prompt.trim() && !isLoading) {
       // Add to history
@@ -98,13 +111,36 @@ export function PromptEditor({ onSubmit, isLoading }: PromptEditorProps) {
       const newHistory = [newEntry, ...history.filter(h => h.prompt !== prompt.trim())].slice(0, MAX_HISTORY);
       saveHistory(newHistory);
 
-      onSubmit(prompt.trim());
+      const trimmedPrompt = prompt.trim();
+      if (isWriteIntent(trimmedPrompt)) {
+        setPendingPrompt(trimmedPrompt);
+        setShowConfirm(true);
+        return;
+      }
+
+      onSubmit(trimmedPrompt, '', false);
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     handleSubmitPrompt();
+  };
+
+  const handleConfirm = () => {
+    if (!pendingPrompt) return;
+    onSubmit(pendingPrompt, confirmText.trim(), dryRunDelete);
+    setShowConfirm(false);
+    setPendingPrompt(null);
+    setConfirmText('');
+    setDryRunDelete(false);
+  };
+
+  const handleCancelConfirm = () => {
+    setShowConfirm(false);
+    setPendingPrompt(null);
+    setConfirmText('');
+    setDryRunDelete(false);
   };
 
   const selectTemplate = (template: PromptTemplate) => {
@@ -294,6 +330,7 @@ export function PromptEditor({ onSubmit, isLoading }: PromptEditorProps) {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Enter your prompt... e.g., 'Find all pages modified in the last 7 days'"
+            data-testid="prompt-input"
             className={cn(
               'w-full h-32 p-3 border rounded-lg resize-none',
               'bg-gray-50 dark:bg-gray-700',
@@ -334,6 +371,7 @@ export function PromptEditor({ onSubmit, isLoading }: PromptEditorProps) {
           <button
             type="submit"
             disabled={!prompt.trim() || isLoading}
+            data-testid="run-prompt"
             className={cn(
               'flex items-center gap-2 px-4 py-2 rounded-lg font-medium',
               'bg-blue-600 text-white',
@@ -356,6 +394,60 @@ export function PromptEditor({ onSubmit, isLoading }: PromptEditorProps) {
           </button>
         </div>
       </form>
+      {showConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-xl">
+            <div className="p-5">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                Confirm Write Operation
+              </h3>
+              <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                Write operations require a confirmation phrase. Default is <span className="font-mono">CONFIRM WRITE</span>.
+              </p>
+              <input
+                type="text"
+                value={confirmText}
+                onChange={(e) => setConfirmText(e.target.value)}
+                placeholder="Type CONFIRM WRITE"
+                data-testid="confirm-input"
+                className="mt-4 w-full rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-3 py-2 text-sm text-gray-800 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <label className="mt-3 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
+                <input
+                  type="checkbox"
+                  checked={dryRunDelete}
+                  onChange={(e) => setDryRunDelete(e.target.checked)}
+                />
+                Dry run delete (no changes)
+              </label>
+              <div className="mt-4 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={handleCancelConfirm}
+                  className="px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirm}
+                  data-testid="confirm-write"
+                  className="px-3 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                >
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      <div className="mt-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-3 text-xs text-gray-600 dark:text-gray-300">
+        <div className="font-medium text-gray-700 dark:text-gray-200 mb-1">Write Safety</div>
+        <div>Write enabled: <span className="font-mono">{writeEnabled ? 'true' : 'false'}</span></div>
+        <div>Allowlist: <span className="font-mono">{writeAllowlist}</span></div>
+        <div>Confirm phrase: <span className="font-mono">{writeConfirmPhrase}</span></div>
+        <div>Auth mode: <span className="font-mono">{authMode}</span></div>
+      </div>
     </div>
   );
 }

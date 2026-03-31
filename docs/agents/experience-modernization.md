@@ -193,7 +193,7 @@ export default function decorate(block) {
 
 Your journey starts here
 
-[Get Started](/products)
+[Get Started](https://example.com/products)
 ```
 
 ### Spreadsheet Generation

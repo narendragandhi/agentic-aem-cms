@@ -18,7 +18,7 @@ export default function PlaygroundPage() {
   const [trace, setTrace] = useState<ExecutionTrace | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (prompt: string) => {
+  const handleSubmit = async (prompt: string, confirmText: string, dryRunDelete: boolean) => {
     setIsLoading(true);
     setError(null);
     setResults([]);
@@ -32,6 +32,8 @@ export default function PlaygroundPage() {
           prompt,
           agent: selectedAgent,
           mode,
+          confirmText,
+          dryRunDelete,
         }),
       });
 

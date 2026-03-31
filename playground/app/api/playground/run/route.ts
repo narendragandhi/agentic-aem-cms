@@ -1,32 +1,25 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { getOrchestrator } from '@/lib/orchestrator';
-import { AgentType, PlaygroundMode } from '@/lib/types';
+import type { AgentType, PlaygroundMode } from '@/lib/types';
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { prompt, agent = 'auto', mode = 'live' } = body as {
-      prompt: string;
-      agent?: AgentType;
-      mode?: PlaygroundMode;
-    };
+    const prompt = typeof body?.prompt === 'string' ? body.prompt.trim() : '';
+    const agent = (body?.agent ?? 'auto') as AgentType;
+    const mode = (body?.mode ?? 'live') as PlaygroundMode;
+    const confirmText = typeof body?.confirmText === 'string' ? body.confirmText : undefined;
+    const dryRunDelete = body?.dryRunDelete === true;
 
     if (!prompt) {
-      return NextResponse.json(
-        { success: false, error: 'Prompt is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: 'Prompt is required.' }, { status: 400 });
     }
 
     const orchestrator = getOrchestrator();
-    const result = await orchestrator.execute(prompt, agent, mode);
-
+    const result = await orchestrator.execute(prompt, agent, mode, { confirmText, dryRunDelete });
     return NextResponse.json(result);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    return NextResponse.json(
-      { success: false, error: message },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
   }
 }

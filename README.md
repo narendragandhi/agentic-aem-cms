@@ -11,6 +11,15 @@
 - **Learn and adapt** based on feedback and context
 - **Collaborate** with other agents and human operators
 
+## Project Status
+
+This repository currently contains:
+
+- Conceptual documentation and examples for an agentic AEM workflow.
+- A local Next.js playground demo for intent parsing and read-only AEM queries.
+
+Notably, the production-grade orchestrator service, integrations, and MCP server described in the docs are **not** implemented in this repo yet. Write operations in the playground are placeholders and remain disabled unless explicitly enabled via `ENABLE_WRITE_OPERATIONS`.
+
 ## Architecture Overview
 
 ```

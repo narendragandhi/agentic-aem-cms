@@ -130,9 +130,15 @@ export class OllamaClient {
     }
 
     // Extract path filters
-    const pathMatch = prompt.match(/under (\/content\/[^\s]+)/i);
+    const pathMatch = prompt.match(/(?:under|at|in)\s+(\/content\/[^\s]+)/i);
     if (pathMatch) {
       filters.path = pathMatch[1];
+    }
+    if (!filters.path) {
+      const directPathMatch = prompt.match(/(\/content\/[^\s'"]+)/i);
+      if (directPathMatch) {
+        filters.path = directPathMatch[1];
+      }
     }
 
     // Extract title/text filters
@@ -141,11 +147,32 @@ export class OllamaClient {
       filters.titleContains = containsMatch[1];
     }
 
+    // Extract common parameters for write operations
+    const parameters: Record<string, unknown> = {};
+    const titleMatch = prompt.match(/title[:\s]+['"]([^'"]+)['"]/i) || prompt.match(/(?:named|called)\s+['"]([^'"]+)['"]/i);
+    if (titleMatch) {
+      parameters.title = titleMatch[1];
+    }
+
+    const templateMatch = prompt.match(/template[:\s]+([^\s'"]+)/i);
+    if (templateMatch) {
+      parameters.template = templateMatch[1];
+    }
+
+    const nameMatch = prompt.match(/(?:name|slug)[:\s]+([a-z0-9-]+)/i);
+    if (nameMatch) {
+      parameters.name = nameMatch[1];
+    }
+
+    if (/dry run|preview only|no changes/i.test(prompt)) {
+      parameters.dryRun = true;
+    }
+
     return {
       action,
       target,
       filters,
-      parameters: {},
+      parameters,
       confidence: 0.7,
     };
   }

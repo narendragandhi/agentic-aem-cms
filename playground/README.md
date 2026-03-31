@@ -11,6 +11,7 @@ An interactive environment for experimenting with AI-powered AEM content operati
 - **Sandbox Mode**: Test with mock data without affecting your AEM instance
 - **Prompt History**: Save and reuse your favorite prompts
 - **Advanced Results**: Filtering, sorting, pagination, and export (JSON/CSV)
+- **Safety First**: Write operations require an allowlist and confirmation phrase
 
 ## Quick Start
 
@@ -50,6 +51,20 @@ AEM_AUTHOR_URL=http://localhost:4502
 AEM_USERNAME=admin
 AEM_PASSWORD=admin
 
+# Authentication mode: basic | oauth
+AEM_AUTH_MODE=basic
+
+# OAuth (AEM as a Cloud Service)
+IMS_TOKEN_URL=https://ims-na1.adobelogin.com/ims/token/v3
+IMS_CLIENT_ID=
+IMS_CLIENT_SECRET=
+IMS_SCOPE=
+AEM_IMS_ORG=
+AEM_API_KEY=
+
+# Create mode: wcmcommand | sling
+AEM_CREATE_MODE=wcmcommand
+
 # Ollama (for AI parsing)
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=llama3.2
@@ -57,7 +72,23 @@ OLLAMA_MODEL=llama3.2
 # Feature Flags
 ENABLE_WRITE_OPERATIONS=false
 MAX_RESULTS=100
+
+# Write safety
+WRITE_PATH_ALLOWLIST=/content
+WRITE_CONFIRMATION_PHRASE=CONFIRM WRITE
+
+# UI (public) safety display
+NEXT_PUBLIC_ENABLE_WRITE_OPERATIONS=false
+NEXT_PUBLIC_WRITE_PATH_ALLOWLIST=/content
+NEXT_PUBLIC_WRITE_CONFIRMATION_PHRASE=CONFIRM WRITE
+NEXT_PUBLIC_AEM_AUTH_MODE=basic
 ```
+
+### Notes on Live Mode
+
+- Live mode uses basic authentication against the local AEM SDK.
+- For AEM as a Cloud Service, set `AEM_AUTH_MODE=oauth` and provide IMS credentials.
+- Write operations are enforced by the allowlist and confirmation phrase.
 
 ### Setting Up AEM SDK
 
@@ -116,6 +147,31 @@ The playground works without Ollama using fallback intent parsing.
 - "Debug replication queue"
 - "Check bundle status"
 - "Show recent error logs"
+
+### Write Operations
+
+To create, update, delete, or publish content:
+
+- Set `ENABLE_WRITE_OPERATIONS=true`
+- Ensure the target path is under `WRITE_PATH_ALLOWLIST`
+- Enter the confirmation phrase in the UI (default: `CONFIRM WRITE`)
+- Use the modal toggle for dry-run delete (no changes)
+
+### Smoke Test
+
+With the dev server running:
+
+```bash
+npm run smoke:api
+```
+
+### Cypress
+
+With the dev server running:
+
+```bash
+npm run cypress:run
+```
 
 ### Keyboard Shortcuts
 

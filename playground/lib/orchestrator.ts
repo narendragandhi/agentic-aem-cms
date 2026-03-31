@@ -26,7 +26,8 @@ export class AgentOrchestrator {
   async execute(
     prompt: string,
     selectedAgent: AgentType = 'auto',
-    mode: 'sandbox' | 'live' = 'live'
+    mode: 'sandbox' | 'live' = 'live',
+    options?: { confirmText?: string; dryRunDelete?: boolean }
   ): Promise<PlaygroundResult> {
     const startTime = new Date();
     const steps: ExecutionStep[] = [];
@@ -43,6 +44,9 @@ export class AgentOrchestrator {
       steps.push(parseStep);
 
       const intent = await this.ollamaClient.parseIntent(prompt);
+      if (options?.dryRunDelete && intent.action === 'delete') {
+        intent.parameters = { ...intent.parameters, dryRun: true };
+      }
       parseStep.status = 'completed';
       parseStep.result = intent;
       parseStep.duration = Date.now() - currentStepStart;
@@ -93,7 +97,7 @@ export class AgentOrchestrator {
         data = this.getMockData(intent, agent);
       } else {
         // Execute with real AEM
-        data = await this.executeAgent(agent, intent);
+        data = await this.executeAgent(agent, intent, options);
       }
 
       executeStep.status = 'completed';
@@ -202,12 +206,16 @@ export class AgentOrchestrator {
     return reasons[agent];
   }
 
-  private async executeAgent(agent: AgentType, intent: ParsedIntent): Promise<ContentItem[]> {
+  private async executeAgent(
+    agent: AgentType,
+    intent: ParsedIntent,
+    options?: { confirmText?: string }
+  ): Promise<ContentItem[]> {
     switch (agent) {
       case 'discovery':
         return this.discoveryAgent.execute(intent);
       case 'production':
-        return this.productionAgent.execute(intent);
+        return this.productionAgent.execute(intent, options);
       case 'optimization':
         return this.optimizationAgent.execute(intent);
       case 'governance':
